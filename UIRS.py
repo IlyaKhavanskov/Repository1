@@ -1,5 +1,8 @@
 import numpy as np
 import math
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d import Axes3D  # нужен для 3D
+
 
 #глобальные переменные
 a = 6378137.0 # большая полуось
@@ -9,25 +12,46 @@ PI = math.pi
 e = math.sqrt((a**2 - b**2) / a**2)#эксцентрисетет
 c = 299792458 #скорость света в вакууме
 W3 = 7.292115e-5 # угловая скорость вращения Земли в радианах в секунду
+mu = 3.986004418e14 # гравитационный параметр Земли в м^3/с^2
+c20 = -1082.63e-6 # коэффициент сферической гармоники 20-го порядка
+R3 = 6378137.0 # средний радиус Земли в метрах
+
+
 
 NAP = np.array([1000,1000,1000])#известные координаты приемника
 dT = 0.0001 #неточность часов приемника
 
+"""задаем параметры спутников """
+
+satellite1 = {                    
+    "x": [2.5372872558593750*10**4],  # координаты
+    "y": [-8.776201171875*10**4],
+    "z": [ 2.476775390625*10**3],
+    "Vx": [ 0.3416566848754883],  # скорости
+    "Vy": [-0.2145090103149414],
+    "Vz": [-3.5758600234985350],
+    "ax": [0],  # ускорения
+    "ay": [0],
+    "az": [0],
+    "tb": [ 58500], # опорный момент времени
+    "Gn": [ 7.2759576141834260*10**-12], # уход частоты спутника
+    "tc": [ -3.8743019104003910*10**-7] # сдвиг часов спутника относительно времени глонасс
+}
+
+"""системное время на момент измерения"""
+T_system = satellite1["tb"][0] 
+
+
 satellites=  np.array([
-    [17244073, -9578713 , 16202983],
+    [satellite1["x"][0], satellite1["y"][0] , satellite1["z"][0]],
     [23958496, -619541, 8734393],
     [25372873 , -877620 , 2476775 ],
     [10134325, 3990531, 23044091 ],
     [-3960939,18279999, 17395938 ]
 ])
 
-# arr2[0, 0] = 1
-# arr2[0, 1] = 2
-# arr2[0, 2] = 3
 
 #перевод геодезических координат в геоцентрические
-
-
 def BLH_to_ECEF(h,B,L):# B и L в градусах, h в метрах
 
     global a, b, e
@@ -146,3 +170,115 @@ def location(NAP, satellites):
     return NAP_guess
 
 print(location(NAP, satellites))
+
+
+
+
+def satellite_position(satellite):
+    global T_system, mu, R3, c20, h
+    
+    # время спутника на момент предшествия
+
+    # t_pr = (T_system +T_system * 10**-4)-70*10**-3 #показания часов спутникового приемника на момент измерения - псевдозадержка // 70*10**-3 средняя задержка сигнала
+
+    t_pr = T_system + 60 * 6
+
+    # МДВ на момент предшествия
+    t_MDV =  t_pr + satellite["tc"][0] - satellite["Gn"][0] *(t_pr - satellite["tb"][0]) + satellite["tc"][0]
+
+    # Находим интервал интегрирования dt = t_target - t_epoch
+    t_target = t_pr # В реальности здесь должен быть расчет момента излучения
+    dt = t_target - satellite["tb"][0]
+    
+    # Шаг интегрирования h (60 сек - стандарт для ГЛОНАСС)
+    h_step = 60.0 
+    if dt < 0: h_step = -h_step # если идем назад во времени
+    
+    # Начальный вектор состояния: [x, y, z, vx, vy, vz]
+    # Внимание: в эфемеридах ГЛОНАСС координаты обычно в КМ, переводим в МЕТРЫ
+    s = np.array([
+        satellite["x"][0], satellite["y"][0], satellite["z"][0],
+        satellite["Vx"][0], satellite["Vy"][0], satellite["Vz"][0]
+    ], dtype=float)
+
+    def f(state):
+        x, y, z, vx, vy, vz = state
+        r = math.sqrt(x**2 + y**2 + z**2)
+        
+        # Ускорение от центральной силы и второй зональной гармоники J2
+        # J2 = -c20 * sqrt(5) в некоторых спецификациях, но обычно используют именно c20
+        coeff = -1.5 * c20 * mu * (R3**2) / (r**5)
+        
+        ax_grav = -mu * x / (r**3) + coeff * x * (1 - 5 * (z**2) / (r**2))
+        ay_grav = -mu * y / (r**3) + coeff * y * (1 - 5 * (z**2) / (r**2))
+        az_grav = -mu * z / (r**3) + coeff * z * (3 - 5 * (z**2) / (r**2))
+        
+        # Добавляем ускорения от внешних сил (Луна/Солнце) из словаря
+        ax = ax_grav + satellite["ax"][0]
+        ay = ay_grav + satellite["ay"][0]
+        az = az_grav + satellite["az"][0]
+        
+        # Возвращаем производную вектора состояния [vx, vy, vz, ax, ay, az]
+        return np.array([vx, vy, vz, ax, ay, az])
+
+    def RungeKutta(arg, step):
+        k1 = step * f(arg)
+        k2 = step * f(arg + 0.5 * k1)
+        k3 = step * f(arg + 0.5 * k2)
+        k4 = step * f(arg + k3)
+        return arg + (k1 + 2*k2 + 2*k3 + k4) / 6
+
+    # Цикл интегрирования от tb до t_target
+    current_t = 0
+    total_dt = abs(dt)
+
+    # массив хранящий траектории
+    global trajectory
+    trajectory=  {                    
+    "x": [],  # координаты
+    "y": [],
+    "z": [],    
+}
+
+
+
+    while current_t < total_dt:
+        # Если остаток меньше шага h, берем остаток
+        current_h = min(h_step, total_dt - current_t)
+        if dt < 0: current_h = -abs(current_h)
+        
+        s = RungeKutta(s, current_h)
+        current_t += abs(current_h)
+    
+
+        trajectory["x"].append(s[0])
+        trajectory["y"].append(s[1])
+        trajectory["z"].append(s[2])
+
+    return s[0:3] # Возвращаем только координаты [x, y, z] и траекторию
+
+print(satellite_position(satellite1))
+
+
+
+# 3D-график
+global trajectory
+
+fig = plt.figure(figsize=(10, 8))
+ax = fig.add_subplot(111, projection='3d')
+
+# Рисуем траекторию
+ax.plot(trajectory["x"], trajectory["y"], trajectory["z"], label="Траектория спутника", marker='o', markersize=2)
+
+# Отметим начальную точку
+ax.scatter(trajectory["x"][0], trajectory["y"][0], trajectory["z"][0], color='red', s=50, label="Начало")
+
+# Оси
+ax.set_xlabel("X (м)")
+ax.set_ylabel("Y (м)")
+ax.set_zlabel("Z (м)")
+ax.set_title("3D-траектория спутника")
+ax.legend()
+
+# Показать график
+plt.show()
