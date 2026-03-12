@@ -1,0 +1,134 @@
+import numpy as np
+import math
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d import Axes3D  
+import matplotlib.image as mpimg
+
+"""включение остальных файлов проекта"""
+import UIRS_functions as fun
+"""                                  """
+
+# === Константы ===
+#глобальные переменные
+a = 6378137.0 # большая полуось
+b = 6356752.314 # малая полуось
+alpha = 1/298.3
+PI = math.pi
+e = math.sqrt((a**2 - b**2) / a**2)#эксцентрисетет
+c = 299792458 #скорость света в вакууме
+W3 = 7.292115e-5 # угловая скорость вращения Земли в радианах в секунду
+mu = 3.986004418e14 # гравитационный параметр Земли в м^3/с^2
+c20 = -1082.63e-6 # коэффициент сферической гармоники 20-го порядка
+R3 = 6378137.0 # средний радиус Земли в метрах
+
+"""координаты базовых станций"""
+correction_staion1 = fun.BLH_to_ECEF(168.1146784,55.8109871,37.4983245)
+print(f"координаты базовой станции 01: {correction_staion1}")
+
+""""""
+
+# Спутник 01
+satellite1 = fun.ephemeries_to_coords(64.92621, -3.6621094e-4, -30.964966, 23522.375, 23522.375, 18000, -141.39987, -1.6021729e-4)
+# Спутник 02
+satellite2 = fun.ephemeries_to_coords(65.33717, -3.6621094e-4, -125.46387, 28408.625, 28408.625, 18000, -159.24048, -1.1444092e-5)
+# Спутник 03
+satellite3 = fun.ephemeries_to_coords(65.1868, -3.0517578e-4, -120.43762, 33822.906, 33822.906, 18000, 177.42319, -1.373291e-4)
+# Спутник 04
+satellite4 = fun.ephemeries_to_coords(65.48343, -3.0517578e-4, -99.84375, 38668.094, 38668.094, 18000, 157.9973, -3.3950806e-4)
+# Спутник 05
+satellite5 = fun.ephemeries_to_coords(65.49544, 0.0, -119.73999, 2907.2812, 2907.2812, 18000, -52.40221, -1.6403198e-4)
+# Спутник 06
+satellite6 = fun.ephemeries_to_coords(65.000885, -4.8828125e-4, -134.71436, 7791.75, 7791.75, 18000, -73.85095, -2.2888184e-5)
+# Спутник 07
+satellite7 = fun.ephemeries_to_coords(65.19298, -3.0517578e-4, -119.382935, 13480.0625, 13480.0625, 18000, -97.49611, -1.18255615e-4)
+# Спутник 08
+satellite8 = fun.ephemeries_to_coords(65.20001, -3.6621094e-4, -106.12244, 18475.0, 18475.0, 18000, -118.34662, 0.0)
+# Спутник 09
+satellite9 = fun.ephemeries_to_coords(63.635834, 0.0, -159.97742, 21605.188, 21605.188, 18000, -13.933754, -3.0899048e-4)
+# Спутник 10
+satellite10 = fun.ephemeries_to_coords(64.34445, 6.1035156e-5, 14.194336, 26318.844, 26318.844, 18000, -32.10703, 4.5776367e-4)
+# Спутник 11
+satellite11 = fun.ephemeries_to_coords(64.61688, 0.0, -144.33838, 31309.719, 31309.719, 18000, -52.50967, -2.2888184e-5)
+# Спутник 12
+satellite12 = fun.ephemeries_to_coords(64.385994, 0.0, -72.284546, 36680.125, 36680.125, 18000, -74.77792, -6.484985e-5)
+# Спутник 13
+satellite13 = fun.ephemeries_to_coords(64.335526, -1.8310547e-4, 73.55896, 725.53125, 725.53125, 18000, 74.76265, 6.484985e-5)
+# Спутник 14
+satellite14 = fun.ephemeries_to_coords(64.09657, -2.4414062e-4, -146.651, 6252.7188, 6252.7188, 18000, 51.667843, -3.0517578e-5)
+# Спутник 15
+satellite15 = fun.ephemeries_to_coords(64.31218, -6.1035156e-5, -109.346924, 11283.156, 11283.156, 18000, 31.329918, -5.722046e-5)
+# Спутник 16
+satellite16 = fun.ephemeries_to_coords(64.45234, -2.1362305e-4, -85.23456, 4215.75, 4215.75, 18000, -92.45678, -1.8310547e-4)
+# Спутник 17
+satellite17 = fun.ephemeries_to_coords(64.87654, -3.6621094e-4, -62.12345, 9102.5, 9102.5, 18000, -113.23456, -2.746582e-4)
+# Спутник 18
+satellite18 = fun.ephemeries_to_coords(64.12345, 0.0, -95.56789, 14089.25, 14089.25, 18000, -134.01234, -1.5258789e-4)
+# Спутник 19
+satellite19 = fun.ephemeries_to_coords(64.56789, -1.2207031e-4, -48.34567, 19076.0, 19076.0, 18000, -154.78901, -2.4414062e-4)
+# Спутник 20
+satellite20 = fun.ephemeries_to_coords(64.23456, -4.272461e-4, -138.45678, 24062.75, 24062.75, 18000, -175.56789, -1.8310547e-4)
+# Спутник 21
+satellite21 = fun.ephemeries_to_coords(64.67890, -2.4414062e-4, -22.23456, 29049.5, 29049.5, 18000, 165.34567, -3.0517578e-4)
+# Спутник 22
+satellite22 = fun.ephemeries_to_coords(64.34567, -3.0517578e-4, -155.67890, 34036.25, 34036.25, 18000, 144.12345, -2.1362305e-4)
+# Спутник 23
+satellite23 = fun.ephemeries_to_coords(64.01234, -1.8310547e-4, -68.90123, 39023.0, 39023.0, 18000, 123.90123, -1.5258789e-4)
+# Спутник 24
+satellite24 = fun.ephemeries_to_coords(64.90123, 0.0, -112.34567, 4409.75, 4409.75, 18000, 102.67890, -2.746582e-4)
+
+# Обновляем список всех спутников
+satellites = [
+    satellite1, satellite2, satellite3, satellite4, satellite5,
+    satellite6, satellite7, satellite8, satellite9, satellite10,
+    satellite11, satellite12, satellite13, satellite14, satellite15,
+    satellite16, satellite17, satellite18, satellite19, satellite20,
+    satellite21, satellite22, satellite23, satellite24
+]
+
+
+
+# Выводим результаты для каждого спутника
+for i, sat in enumerate(satellites, 1):
+    result = fun.ephemeries_to_coords_TEST(sat)
+    print(f"результат проверки спутника {i:2d} R = {result[0]:.2f} км V = {result[1]:.2f} км/с")
+
+
+def plot_satellites(satellites):
+    # Создаем окно и 3D оси
+    fig = plt.figure(figsize=(10, 8))
+    ax = fig.add_subplot(111, projection='3d')
+
+    # Рисуем Землю (твой блок без изменений)
+    u, v = np.mgrid[0:2*np.pi:30j, 0:np.pi:15j]
+    x_sphere = R3 * np.cos(u) * np.sin(v)
+    y_sphere = R3 * np.sin(u) * np.sin(v)
+    z_sphere = R3 * np.cos(v)
+    ax.plot_surface(x_sphere, y_sphere, z_sphere, color='blue', alpha=0.2, edgecolor='k', linewidth=0.1)
+
+    # Базовые настройки осей
+    limit = 28000000  # Примерный лимит для орбит ГЛОНАСС (~25.5к км)
+    ax.set_xlim(-limit, limit)
+    ax.set_ylim(-limit, limit)
+    ax.set_zlim(-limit, limit)
+    
+    ax.set_xlabel("X (метры)")
+    ax.set_ylabel("Y (метры)")
+    ax.set_zlabel("Z (метры)")
+    ax.set_box_aspect([1,1,1])
+    
+
+    for i, satellite in enumerate(satellites, 1):
+        ax.scatter(satellite["x"][0], satellite["y"][0], satellite["z"][0], color='darkgray', s=100, label='Спутник '+str(i) )
+        # Подпись
+        ax.text(satellite["x"][0], satellite["y"][0], satellite["z"][0], f'{i}', fontsize=10, color='black')
+        # Подписи осей
+    ax.set_xlabel('X')
+    ax.set_ylabel('Y')
+    ax.set_zlabel('Z')
+    ax.set_title('3D график')
+    ax.legend()
+    ax.set_box_aspect([1, 1, 1])
+    plt.show()
+
+
+plot_satellites(satellites)
