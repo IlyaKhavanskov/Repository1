@@ -3,6 +3,7 @@ import math
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import Axes3D  
 import matplotlib.image as mpimg
+import pandas as pd
 
 """включение остальных файлов проекта"""
 # import UIRS_vizualization as viz
@@ -79,7 +80,7 @@ plt.show()
 
 
 # Без задержек
-result = fun.location(NAP, satellites)
+coords = fun.location(NAP, satellites)
 
 # Только ионосфера
 @fun.with_ionosphere(status='norm', t=T_system)
@@ -87,6 +88,7 @@ def location_iono(NAP, satellites, iono_delays=None, tropo_delay=0.0):
     return fun.location(NAP, satellites, iono_delays, tropo_delay)
 
 result = location_iono(NAP, satellites)
+print(f"с учетом ионосферной задержки: {abs(result-coords)} \n")
 
 # Ионосфера + тропосфера
 @fun.with_troposphere
@@ -95,13 +97,40 @@ def location_full(NAP, satellites, iono_delays=None, tropo_delay=0.0):
     return fun.location(NAP, satellites, iono_delays, tropo_delay)
 
 result = location_full(NAP, satellites)
+print(f"с учетом ионосферной и тропосферной задержки: {abs(result-coords)}\n")
 
 # Только тропосфера
 @fun.with_troposphere
 def location_tropo(NAP, satellites, iono_delays=None, tropo_delay=0.0):
     return fun.location(NAP, satellites, iono_delays, tropo_delay)
 
+
 result = location_tropo(NAP, satellites)
+print(f"с учетом  тропосферной задержки {abs(result-coords)}\n")
+
+df = pd.DataFrame(columns=['номер станции',  'поправка координаты'])
+    
 
 
+results = []
+for i, station in enumerate(cl.correction_staion_MAI):
+    # res = fun.location(station, satellites)
 
+    @fun.with_ionosphere(status='norm', t=T_system)
+    def location_full(NAP, satellites, iono_delays=None, tropo_delay=0.0):
+        return fun.location(station, satellites, iono_delays, tropo_delay)
+    res = location_tropo(NAP, satellites)
+
+    results.append({
+        'station': f'Станция {i+1}',
+        'x': res[0],
+        'y': res[1],
+        'z': res[2],
+        'ошибка по x': res[0]-station[0],
+        'ошибка по y': res[1]-station[1],
+        'ошибка по z': res[2]-station[2],
+        'модуль ошибки измерения': math.sqrt(  (res[0]-station[0])**2 + (res[1]-station[1])**2 + (res[2]-station[2])**2     )
+    })
+
+df = pd.DataFrame(results)
+print(df)

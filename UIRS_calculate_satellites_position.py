@@ -21,9 +21,19 @@ mu = 3.986004418e14 # гравитационный параметр Земли �
 c20 = -1082.63e-6 # коэффициент сферической гармоники 20-го порядка
 R3 = 6378137.0 # средний радиус Земли в метрах
 
-"""координаты базовых станций"""
-correction_staion1 = fun.BLH_to_ECEF(168.1146784,55.8109871,37.4983245)
-print(f"координаты базовой станции 01: {correction_staion1}")
+"""координаты базовых станций рядом с МАИ"""
+correction_staion_MAI1 = fun.BLH_to_ECEF(168.1146784,55.8109871,37.4983245)
+correction_staion_MAI2 = fun.BLH_to_ECEF(164.3647376,55.8149602,37.4874535)
+correction_staion_MAI3 = fun.BLH_to_ECEF(163.6978779, 55.8096598, 37.4902226)
+correction_staion_MAI4 = fun.BLH_to_ECEF(161.6259346, 55.8077650, 37.5059282)
+correction_staion_MAI5 = fun.BLH_to_ECEF(168.0948280, 55.8115029, 37.5033698)
+correction_staion_MAI6 = fun.BLH_to_ECEF(162.8920102, 55.8150344, 37.4947476)
+
+correction_staion_MAI = [ 
+                        correction_staion_MAI1,correction_staion_MAI2,
+                        correction_staion_MAI3, correction_staion_MAI4,
+                        correction_staion_MAI5, correction_staion_MAI6
+]
 
 """"""
 

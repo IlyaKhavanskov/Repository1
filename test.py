@@ -1,79 +1,40 @@
-import sys
+import numpy as np
+import matplotlib.pyplot as plt
+import random
 
-# Handler'ы для разных маршрутов
-def home_handler(params):
-    return (200, "Home Page")
 
-def admin_handler(params):
-    return f"(200 OK , {AdminPanel})"
-def user_handler(params):
-    # params — это словарь, который мы наполним при парсинге
-    return ("(200', f"Hello, {params.get('name', 'Guest)')}!")
+N = 5
 
-def attempt_handler(params):
-    return  '(200', f"Good try, {params.get('name', 'Guest')}! Your attempt on task '{params.get('task', 'Unknown')}' is accepted!)"
-    
+x1 = np.random.random(N)
+x2 = 3 + np.random.random(N)
+C1 = np.array([x1,x2])
+print(f"C1 = {C1}")
 
-def not_found_handler(params):
-    return ('(404', "Not Found)")
+x1 = np.random.random(N)
+x2 = 3 - np.random.random(N)
+C2 = np.array([x1,x2])
+print(f"C2 = {C2}")
 
-# Функция маршрутизации
-def router(path):
-    if path == "/":
-        return home_handler
-    elif path.startswith("/user"):
-        return user_handler
-    elif path.startswith("/attempt"):
-        return attempt_handler
-    elif path.startswith("/admin"):
-        return admin_handler
-    return not_found_handler
 
-# WSGI-сервер (генератор) — МИНИМУМ ИЗМЕНЕНИЙ
-def wsgi_server():
-    """Обрабатывает запросы и возвращает каждый из ответов через yield"""
-    
-    # 1. Инициализация (prime)
-    request_str = yield 
-    
-    while True:
-        # 2. Парсинг (получаем путь из строки "METHOD /path")
-        parts = request_str.strip().split()
-        print(parts)
-        if len(parts) < 2:
-            response = not_found_handler({})
-        else:
-            path = parts[1]
-            
-            # 3. Маршрутизация
-            handler = router(path)
-            
-            # 4. Имитация извлечения параметров (для примера)
-            # В реальном WSGI это делает библиотека, здесь делаем вручную
-            params = {}
-            if path.startswith("/user/"):
-                params['name'] = path.split("/")[-1]
-            elif path.startswith("/attempt"):
-                
-                parts = path.split("/")
-                # print(f"части - {parts}")
 
-                if len(parts) >= 0:
-                    params['name'] = parts[1].split('name=')[1].split('&')[0]
-                    
-                    params['task'] = parts[1].split('name=')[1].split('&')[1].split('=')[1]
-                    
-            # 5. Вызов хендлера
-            status, body = handler(params)
-            response = f"{status} {body}"
-        
-        # 6. Отдаем ответ и ждем новый запрос
-        request_str = yield response
-    
-# Имитация работы сервера
-app = wsgi_server()
-next(app) # Это аналог app.send(None), запускает до первого yield
+for i in range(N):
+    if C1[1][i] > 0.25 * C1[0][i] / 0.8 + 2.75 :
+        print('C1 распознан правильно')
+    else: print('C1 распознан неправильно')
+    if C2[1][i] > 0.25 * C2[0][i] / 0.8 + 2.75 :
+        print('C2 распознан неправильно')
+    else: print('C2 распознан правильно')
 
-# Читаем запросы из stdin (как в твоем примере)
-for request in sys.stdin:
-    print(app.send(request))
+
+plt.scatter(C1[0],C1[1] , color='red', s=100 )
+
+plt.scatter(C2[0],C2[1] , color='blue', s=100 )
+
+x1= np.array( [x for x in range(4)] )
+x2 = 0.25 * x1 / 0.8 + 2.75
+plt.plot(x1,x2, color='green', lw=2)
+
+plt.xlabel("Индекс")
+plt.ylabel("Значение")
+plt.grid(True)
+plt.show()
