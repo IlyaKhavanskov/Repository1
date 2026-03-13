@@ -322,8 +322,6 @@ def ephemeries_to_coords(i, delta_T, w, T_w, t_lambda, ti, L, tc, orbital_e=0.0)
     ay_central = -mu * Y / r_mag**3
     az_central = -mu * Z / r_mag**3
     
-
-
     # Суммарные ускорения
     # ax = ax_central + ax_j2
     # ay = ay_central + ay_j2
@@ -395,6 +393,41 @@ satellite1 = {
 satellite2  = ephemeries_to_coords(65.33717, -3.6621094e-4, -125.46387, 28408.625, 28408.625, 18000, -159.24048, -1.1444092e-5)
 satellite3 =ephemeries_to_coords(65.1868, -3.0517578*10**-4, -120.43762, 33822.906, 33822.906, 18000, 177.42319, -1.373291*10**-4)
 
+def attach_zoom(ax, base_scale=1.1):
+    """Добавляет масштабирование колесом мыши для 3D-графика."""
+    fig = ax.figure
+
+    def on_scroll(event):
+        if event.inaxes != ax:
+            return
+        if event.button == "up":
+            scale_factor = 1 / base_scale
+        elif event.button == "down":
+            scale_factor = base_scale
+        else:
+            return
+
+        xlim = ax.get_xlim3d()
+        ylim = ax.get_ylim3d()
+        zlim = ax.get_zlim3d()
+
+        xmid = (xlim[0] + xlim[1]) / 2
+        ymid = (ylim[0] + ylim[1]) / 2
+        zmid = (zlim[0] + zlim[1]) / 2
+
+        x_range = (xlim[1] - xlim[0]) * scale_factor / 2
+        y_range = (ylim[1] - ylim[0]) * scale_factor / 2
+        z_range = (zlim[1] - zlim[0]) * scale_factor / 2
+
+        ax.set_xlim3d(xmid - x_range, xmid + x_range)
+        ax.set_ylim3d(ymid - y_range, ymid + y_range)
+        ax.set_zlim3d(zmid - z_range, zmid + z_range)
+        fig.canvas.draw_idle()
+
+    fig.canvas.mpl_connect("scroll_event", on_scroll)
+    return on_scroll
+
+
 def init_plot():
     # Создаем окно и 3D оси
     fig = plt.figure(figsize=(10, 8))
@@ -417,7 +450,7 @@ def init_plot():
     ax.set_ylabel("Y (метры)")
     ax.set_zlabel("Z (метры)")
     ax.set_box_aspect([1,1,1])
-    
+    attach_zoom(ax)
     return ax
 
 
@@ -662,33 +695,6 @@ def clear_troposphere(func):
     def wrapper(NAP, satellites, iono_delays=None, tropo_delay=0.0):
         return func(NAP, satellites, iono_delays=iono_delays, tropo_delay=0.0)
     return wrapper
-
-
-# Как использовать декораторы
-# Без задержек
-# result = location(NAP, satellites)
-
-# Только ионосфера
-# @with_ionosphere(status='norm', t=T_system)
-# def location_iono(NAP, satellites, iono_delays=None, tropo_delay=0.0):
-#     return location(NAP, satellites, iono_delays, tropo_delay)
-
-# result = location_iono(NAP, satellites)
-
-# Ионосфера + тропосфера
-# @with_troposphere
-# @with_ionosphere(status='norm', t=T_system)
-# def location_full(NAP, satellites, iono_delays=None, tropo_delay=0.0):
-#     return location(NAP, satellites, iono_delays, tropo_delay)
-
-# result = location_full(NAP, satellites)
-
-# Только тропосфера
-# @with_troposphere
-# def location_tropo(NAP, satellites, iono_delays=None, tropo_delay=0.0):
-#     return location(NAP, satellites, iono_delays, tropo_delay)
-
-# result = location_tropo(NAP, satellites)
 
 
 if __name__ == "__main__":

@@ -37,7 +37,7 @@ dT = 0.0001 #неточность часов приемника
 
 satellite1 = {                    
     "x": [2.5372872558593750*10**7],  # координаты
-    "y": [-8.776201171875*10**7],
+    "y": [-8.776201171875*10**6],
     "z": [ 2.476775390625*10**6],
     "Vx": [ 0.3416566848754883*10**3],  # скорости
     "Vy": [-0.2145090103149414*10**3],
@@ -54,13 +54,23 @@ satellite1 = {
 T_system = satellite1["tb"][0] 
 
 
+# satellites=  np.array([
+#     [satellite1["x"][0], satellite1["y"][0] , satellite1["z"][0]],
+#     [23958496, -619541, 8734393],
+#     [25372873 , -877620 , 2476775 ],
+#     [10134325, 3990531, 23044091 ],
+#     [-3960939,18279999, 17395938 ]
+# ])
+
+
 satellites=  np.array([
-    [satellite1["x"][0], satellite1["y"][0] , satellite1["z"][0]],
-    [23958496, -619541, 8734393],
-    [25372873 , -877620 , 2476775 ],
-    [10134325, 3990531, 23044091 ],
-    [-3960939,18279999, 17395938 ]
+    [cl.satellite22["x"][0], cl.satellite22["y"][0] , cl.satellite22["z"][0]],
+    [cl.satellite12["x"][0], cl.satellite12["y"][0] , cl.satellite12["z"][0]],
+    [cl.satellite16["x"][0], cl.satellite16["y"][0] , cl.satellite16["z"][0]],
+    [cl.satellite17["x"][0], cl.satellite17["y"][0] , cl.satellite17["z"][0]],
+    [cl.satellite9["x"][0], cl.satellite9["y"][0] , cl.satellite9["z"][0]]
 ])
+
 
 
 print(fun.satellite_position(satellite1))
@@ -76,6 +86,11 @@ plt.imshow(img)
 plt.axis('off')  
 plt.show()
 
+img = mpimg.imread('MAI_corrections.jpg')  
+# Показываем изображение
+plt.imshow(img)
+plt.axis('off')  
+plt.show()
 
 
 
@@ -116,10 +131,7 @@ results = []
 for i, station in enumerate(cl.correction_staion_MAI):
     # res = fun.location(station, satellites)
 
-    @fun.with_ionosphere(status='norm', t=T_system)
-    def location_full(NAP, satellites, iono_delays=None, tropo_delay=0.0):
-        return fun.location(station, satellites, iono_delays, tropo_delay)
-    res = location_tropo(NAP, satellites)
+    res = location_tropo(station, satellites)
 
     results.append({
         'station': f'Станция {i+1}',

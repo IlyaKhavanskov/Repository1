@@ -97,16 +97,20 @@ satellites = [
 
 
 
-# Выводим результаты для каждого спутника
-for i, sat in enumerate(satellites, 1):
-    result = fun.ephemeries_to_coords_TEST(sat)
-    print(f"результат проверки спутника {i:2d} R = {result[0]:.2f} км V = {result[1]:.2f} км/с")
+# проверка корректномти результатов для каждого спутника 
+def check_satellites_orbits(satellites):
+    for i, sat in enumerate(satellites, 1):
+        result = fun.ephemeries_to_coords_TEST(sat)
+        print(f"результат проверки спутника {i:2d} R = {result[0]:.2f} км V = {result[1]:.2f} км/с")
 
 
-def plot_satellites(satellites):
-    # Создаем окно и 3D оси
-    fig = plt.figure(figsize=(10, 8))
-    ax = fig.add_subplot(111, projection='3d')
+def plot_satellites(satellites, ax=None, show=True):
+    # Создаем окно и 3D оси при необходимости
+    created_fig = False
+    if ax is None:
+        fig = plt.figure(figsize=(10, 8))
+        ax = fig.add_subplot(111, projection='3d')
+        created_fig = True
 
     # Рисуем Землю (твой блок без изменений)
     u, v = np.mgrid[0:2*np.pi:30j, 0:np.pi:15j]
@@ -128,17 +132,22 @@ def plot_satellites(satellites):
     
 
     for i, satellite in enumerate(satellites, 1):
-        ax.scatter(satellite["x"][0], satellite["y"][0], satellite["z"][0], color='darkgray', s=100, label='Спутник '+str(i) )
-        # Подпись
-        ax.text(satellite["x"][0], satellite["y"][0], satellite["z"][0], f'{i}', fontsize=10, color='black')
-        # Подписи осей
+        label = "Спутники" if i == 1 else None
+        ax.scatter(satellite["x"][0], satellite["y"][0], satellite["z"][0], color='darkgray', s=100, label=label)
+        # Подпись номера
+        ax.text(satellite["x"][0], satellite["y"][0], satellite["z"][0], f"{i}", fontsize=10, color="black")
     ax.set_xlabel('X')
     ax.set_ylabel('Y')
     ax.set_zlabel('Z')
     ax.set_title('3D график')
     ax.legend()
     ax.set_box_aspect([1, 1, 1])
-    plt.show()
+    if created_fig:
+        fun.attach_zoom(ax)
+    if show and created_fig:
+        plt.show()
+
+    return ax
 
 
-plot_satellites(satellites)
+# plot_satellites(satellites)

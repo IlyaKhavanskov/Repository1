@@ -22,10 +22,11 @@ mu = 3.986004418e14 # гравитационный параметр Земли �
 c20 = -1082.63e-6 # коэффициент сферической гармоники 20-го порядка
 R3 = 6378137.0 # средний радиус Земли в метрах
 
+NAP = np.array([2845000, 2209000, 5249000])  # известные координаты приемника
 
 satellite1 = {                    
     "x": [2.5372872558593750*10**7],  # координаты
-    "y": [-8.776201171875*10**7],
+    "y": [-8.776201171875*10**6],
     "z": [ 2.476775390625*10**6],
     "Vx": [ 0.3416566848754883*10**3],  # скорости
     "Vy": [-0.2145090103149414*10**3],
@@ -81,3 +82,37 @@ satellite1 = {
 # ax.legend()
 # ax.set_box_aspect([1,1,1])  # это ключевая строка!
 # plt.show()
+
+
+
+
+def Plot_of_all_satellites(NAP, plot_NAP=True, show=True):
+    # Рисуем Землю и все спутники
+    
+    ax = cl.plot_satellites(cl.satellites, show=False)
+
+    if plot_NAP:
+        # Приемник
+        ax.scatter(NAP[0], NAP[1], NAP[2], color="green", s=100, label="Приемник")
+        x_line = [0,NAP[0]]
+        y_line = [0,NAP[1]]
+        z_line = [0,NAP[2]]
+        ax.plot(x_line, y_line, z_line,color="green", linewidth=3)
+        # Линии визирования от приемника к каждому спутнику
+        first = True
+        for sat in cl.satellites:
+            x_line = [NAP[0], sat["x"][0]]
+            y_line = [NAP[1], sat["y"][0]]
+            z_line = [NAP[2], sat["z"][0]]
+            ax.plot(x_line, y_line, z_line,color="red", linewidth=1, alpha=0.5,label="Линии визирования" if first else None)
+            first = False
+
+    ax.legend()
+    if show:
+        plt.show()
+
+    return ax
+
+
+if __name__ == "__main__": # зищита от запуска при импортировании файла
+    Plot_of_all_satellites( cl.correction_staion_MAI1, True)
