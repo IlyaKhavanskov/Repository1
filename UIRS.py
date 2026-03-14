@@ -123,6 +123,29 @@ def location_tropo(NAP, satellites, iono_delays=None, tropo_delay=0.0):
 result = location_tropo(NAP, satellites)
 print(f"с учетом  тропосферной задержки {abs(result-coords)}\n")
 
+# Вспомогательные функции для расчета поправок (вектор ошибок + IDW-веса)
+def _dist3(a, b):
+    return math.sqrt((a[0]-b[0])**2 + (a[1]-b[1])**2 + (a[2]-b[2])**2)
+
+def _idw_correction(receiver_coord, station_coords, station_error_vectors, power=2, eps=1.0):
+    # Если приемник очень близко к станции — берем ее поправку напрямую
+    for i, st in enumerate(station_coords):
+        if _dist3(receiver_coord, st) < eps:
+            return station_error_vectors[i]
+
+    w_sum = 0.0
+    corr = np.zeros(3, dtype=float)
+    for i, st in enumerate(station_coords):
+        R = _dist3(receiver_coord, st)
+        if R <= 0:
+            continue
+        w = 1.0 / (R ** power)
+        corr += w * station_error_vectors[i]
+        w_sum += w
+    if w_sum == 0.0:
+        return corr
+    return corr / w_sum
+
 df = pd.DataFrame(columns=['номер станции',  'поправка координаты'])
     
 
@@ -145,13 +168,13 @@ for i, station in enumerate(cl.correction_staion_MAI):
     })
 
 df_correction_staion_MAI = pd.DataFrame(results)
-print(df_correction_staion_MAI)
+# print(df_correction_staion_MAI)
 
 results = []
 
-for i,coord in enumerate (cl.MAI_coord):
-    res = fun.location(coord, satellites, iono_delays=None, tropo_delay=0.0)
-    # print(f"результат рассчета положения: {res}")
+for i, coord in enumerate(cl.MAI_coord):
+    # Используем тот же набор задержек, что и на корректирующих станциях
+    res = location_tropo(coord, satellites)
     results.append({
         'потребитель': f'точка {i+1}',
         'x': res[0],
@@ -160,30 +183,106 @@ for i,coord in enumerate (cl.MAI_coord):
         'ошибка по x': res[0]-coord[0],
         'ошибка по y': res[1]-coord[1],
         'ошибка по z': res[2]-coord[2],
-        'модуль ошибки измерения': math.sqrt(  (res[0]-coord[0])**2 + (res[1]-coord[1])**2 + (res[2]-coord[2])**2     )
+        'модуль ошибки измерения': math.sqrt(
+            (res[0]-coord[0])**2 + (res[1]-coord[1])**2 + (res[2]-coord[2])**2
+        )
     })
     
 df_MAI_coord = pd.DataFrame(results)
-print(df_MAI_coord)
+# print(df_MAI_coord)
+
+# Векторные ошибки базовых станций (MAI)
+station_err_vecs_MAI = df_correction_staion_MAI[['ошибка по x', 'ошибка по y', 'ошибка по z']].to_numpy()
+
+# Расчет векторной поправки для каждой точки-потребителя (IDW)
+results_corrected = []
+for i, coord in enumerate(cl.MAI_coord):
+    est = df_MAI_coord.loc[i, ['x', 'y', 'z']].to_numpy(dtype=float)
+    corr_vec = _idw_correction(coord, cl.correction_staion_MAI, station_err_vecs_MAI, power=2)
+    est_corr = est - corr_vec
+    results_corrected.append({
+        'потребитель': f'точка {i+1}',
+        'x': est_corr[0],
+        'y': est_corr[1],
+        'z': est_corr[2],
+        'ошибка по x': est_corr[0]-coord[0],
+        'ошибка по y': est_corr[1]-coord[1],
+        'ошибка по z': est_corr[2]-coord[2],
+        'модуль ошибки измерения': math.sqrt(
+            (est_corr[0]-coord[0])**2 + (est_corr[1]-coord[1])**2 + (est_corr[2]-coord[2])**2
+        )
+    })
+
+df_MAI_corrected = pd.DataFrame(results_corrected)
 
 
-# res = fun.location(cl.MAI_coord[0], satellites, iono_delays=None, tropo_delay=0.0)
 
-
-# расчет поправок для потребителя
-result_correction = 0
-for i, station in enumerate(cl.correction_staion_MAI):
+results = []
+for i, station in enumerate(cl.between_towns_coords):
     # res = fun.location(station, satellites)
-    #расчет расстояния между приемником и корректирующей ствнцией
-    R = math.sqrt((station[0]-cl.MAI_coord[0][0])**2 + (station[1]-cl.MAI_coord[0][1])**2 + (station[2]-cl.MAI_coord[0][2])**2)
-    #расчет парциальной поправки от каждой из станций
-    delta_correction = df_correction_staion_MAI.loc[i, 'модуль ошибки измерения']
-    # результирующая поправка
-    result_correction +=  delta_correction
 
-result_correction =  result_correction / len(cl.correction_staion_MAI)
+    res = location_tropo(station, satellites)
 
-print(f"\n поправка к координате: {result_correction} \n \n")
+    results.append({
+        'station': f'Станция {i+1}',
+        'x': res[0],
+        'y': res[1],
+        'z': res[2],
+        'ошибка по x': res[0]-station[0],
+        'ошибка по y': res[1]-station[1],
+        'ошибка по z': res[2]-station[2],
+        'модуль ошибки измерения': math.sqrt(  (res[0]-station[0])**2 + (res[1]-station[1])**2 + (res[2]-station[2])**2     )
+    })
 
-print(f"ошибка без поправки: {df_MAI_coord.loc[0,'модуль ошибки измерения']} ошибка с поправкой:  {df_MAI_coord.loc[0,'модуль ошибки измерения']- result_correction}")
+df_correction_staion_towns = pd.DataFrame(results)
+print(df_correction_staion_towns)
+
+results = []
+
+for i, coord in enumerate(cl.towns_coords):
+    # Используем тот же набор задержек, что и на корректирующих станциях
+    res = location_tropo(coord, satellites)
+    results.append({
+        'потребитель': f'точка {i+1}',
+        'x': res[0],
+        'y': res[1],
+        'z': res[2],
+        'ошибка по x': res[0]-coord[0],
+        'ошибка по y': res[1]-coord[1],
+        'ошибка по z': res[2]-coord[2],
+        'модуль ошибки измерения': math.sqrt(
+            (res[0]-coord[0])**2 + (res[1]-coord[1])**2 + (res[2]-coord[2])**2
+        )
+    })
+    
+df_towns_coord = pd.DataFrame(results)
+print(df_towns_coord)
+
+
+"""РАСЧЕТ ПОПРАВОК В ОБЛАСТИ МЕЖДУ ДВУМЯ ГОРОДАМИ"""
+
+# Векторные ошибки базовых станций между городами
+station_err_vecs_towns = df_correction_staion_towns[['ошибка по x', 'ошибка по y', 'ошибка по z']].to_numpy()
+
+# Расчет векторной поправки для каждой точки-потребителя (IDW)
+results_corrected = []
+for i, coord in enumerate(cl.towns_coords):
+    est = df_towns_coord.loc[i, ['x', 'y', 'z']].to_numpy(dtype=float)
+    corr_vec = _idw_correction(coord, cl.between_towns_coords, station_err_vecs_towns, power=2)
+    est_corr = est - corr_vec
+    results_corrected.append({
+        'потребитель': f'точка {i+1}',
+        'x': est_corr[0],
+        'y': est_corr[1],
+        'z': est_corr[2],
+        'ошибка по x': est_corr[0]-coord[0],
+        'ошибка по y': est_corr[1]-coord[1],
+        'ошибка по z': est_corr[2]-coord[2],
+        'модуль ошибки измерения': math.sqrt(
+            (est_corr[0]-coord[0])**2 + (est_corr[1]-coord[1])**2 + (est_corr[2]-coord[2])**2
+        )
+    })
+
+df_towns_corrected = pd.DataFrame(results_corrected)
+print(df_towns_corrected)
     

@@ -49,8 +49,92 @@ MAI_coord = [
                 MAI_coord4,
                 MAI_coord5
 ]
-""""""
+"""_____________________________________________________________________"""
 
+""" координаты базовых станций в пределах некоторого района рядом с МАИ   """
+MAI_District_coord1 = fun.BLH_to_ECEF(178.5571966,55.8521744,37.4382311)
+MAI_District_coord2 = fun.BLH_to_ECEF(128.8858649,55.8087689,37.4465806)
+MAI_District_coord3 = fun.BLH_to_ECEF(132.2814903,55.8078924,37.4222274)
+MAI_District_coord4 = fun.BLH_to_ECEF(165.3821860,55.8041646,37.3948605)
+MAI_District_coord5 = fun.BLH_to_ECEF(132.4475220,55.8104153,37.3677425)
+
+MAI_District_coord = [
+                MAI_District_coord1,
+                MAI_District_coord2,
+                MAI_District_coord3,
+                MAI_District_coord4,
+                MAI_District_coord5
+]
+"""________________________________________________________________________"""
+
+"""координаты базовых станций в пределах Москвы"""
+Moscow_base_coord1 = fun.BLH_to_ECEF(183.9992429,55.9040666  ,37.5796117)
+Moscow_base_coord2 = fun.BLH_to_ECEF(148.0445185,55.8140100  ,37.3426782)
+Moscow_base_coord3 = fun.BLH_to_ECEF(184.0638424,55.6747302 ,37.3522750 )
+Moscow_base_coord4 = fun.BLH_to_ECEF(198.5819987, 55.5899076 ,37.6046290)
+Moscow_base_coord5 = fun.BLH_to_ECEF(139.0155196,55.6592322,37.9050823)
+Moscow_base_coord6 = fun.BLH_to_ECEF(207.3593894,55.8305995,37.8408215)
+
+Moscow_base_coord = [
+                Moscow_base_coord1,
+                Moscow_base_coord2,
+                Moscow_base_coord3,
+                Moscow_base_coord4,
+                Moscow_base_coord5,
+                Moscow_base_coord6
+]
+"""__________________________________________________________________________"""
+
+"""координаты потребитедей в пределах Москвы"""
+Moscow_coord1 = fun.BLH_to_ECEF(162.8040612,55.7554961,37.6237332)
+Moscow_coord2 = fun.BLH_to_ECEF(139.5955339,55.7541099 ,37.5757552)
+Moscow_coord3 = fun.BLH_to_ECEF(141.5456701,55.7512731,37.5258568)
+Moscow_coord4 = fun.BLH_to_ECEF(171.3686294,55.7471521,37.4763593)
+Moscow_coord5 = fun.BLH_to_ECEF(184.9762457,55.7408005,37.4085590)
+
+Moscow_coord = [
+                Moscow_coord1,
+                Moscow_coord2,
+                Moscow_coord3,
+                Moscow_coord4,
+                Moscow_coord5,
+]
+
+"""__________________________________________________________________________"""
+
+"""Координаты ,базовых станций в ределах нескольких городов"""
+between_towns_coords1 = fun.BLH_to_ECEF(269.433954,56.4008002,38.2307796)
+between_towns_coords2 = fun.BLH_to_ECEF(121.9795256,56.3513146,37.5214629)
+between_towns_coords3 = fun.BLH_to_ECEF(216.1422696,55.7882579,36.8286433)
+between_towns_coords4 = fun.BLH_to_ECEF(257.0691348,55.3861062,37.4408187)
+between_towns_coords5 = fun.BLH_to_ECEF(99.6747485,55.2804272,38.4972596)
+between_towns_coords6 = fun.BLH_to_ECEF(170.9252420,55.8975154,38.8039811)
+
+between_towns_coords = [
+                between_towns_coords1,
+                between_towns_coords2,
+                between_towns_coords3,
+                between_towns_coords4,
+                between_towns_coords5,
+                between_towns_coords6
+]
+"""координаты потребителей в ределах нескольких городов"""
+towns_coords1 = fun.BLH_to_ECEF(220.9353038,55.9078361,37.9750984)
+towns_coords2 = fun.BLH_to_ECEF(167.1286565,55.9805027,37.8039298)
+towns_coords3 = fun.BLH_to_ECEF(217.6958656,56.0323773,37.6438188)
+towns_coords4 = fun.BLH_to_ECEF(266.7484170,56.0899105,37.5363100)
+towns_coords5 = fun.BLH_to_ECEF(314.9882517,56.1431697,37.3560496)
+
+towns_coords = [
+                towns_coords1,
+                towns_coords2,
+                towns_coords3,
+                towns_coords4,
+                towns_coords5,
+                
+]
+
+"""__________________________________________________________________________"""
 # Спутник 01
 satellite1 = fun.ephemeries_to_coords(64.92621, -3.6621094e-4, -30.964966, 23522.375, 23522.375, 18000, -141.39987, -1.6021729e-4)
 # Спутник 02
