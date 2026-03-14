@@ -144,5 +144,46 @@ for i, station in enumerate(cl.correction_staion_MAI):
         'модуль ошибки измерения': math.sqrt(  (res[0]-station[0])**2 + (res[1]-station[1])**2 + (res[2]-station[2])**2     )
     })
 
-df = pd.DataFrame(results)
-print(df)
+df_correction_staion_MAI = pd.DataFrame(results)
+print(df_correction_staion_MAI)
+
+results = []
+
+for i,coord in enumerate (cl.MAI_coord):
+    res = fun.location(coord, satellites, iono_delays=None, tropo_delay=0.0)
+    # print(f"результат рассчета положения: {res}")
+    results.append({
+        'потребитель': f'точка {i+1}',
+        'x': res[0],
+        'y': res[1],
+        'z': res[2],
+        'ошибка по x': res[0]-coord[0],
+        'ошибка по y': res[1]-coord[1],
+        'ошибка по z': res[2]-coord[2],
+        'модуль ошибки измерения': math.sqrt(  (res[0]-coord[0])**2 + (res[1]-coord[1])**2 + (res[2]-coord[2])**2     )
+    })
+    
+df_MAI_coord = pd.DataFrame(results)
+print(df_MAI_coord)
+
+
+# res = fun.location(cl.MAI_coord[0], satellites, iono_delays=None, tropo_delay=0.0)
+
+
+# расчет поправок для потребителя
+result_correction = 0
+for i, station in enumerate(cl.correction_staion_MAI):
+    # res = fun.location(station, satellites)
+    #расчет расстояния между приемником и корректирующей ствнцией
+    R = math.sqrt((station[0]-cl.MAI_coord[0][0])**2 + (station[1]-cl.MAI_coord[0][1])**2 + (station[2]-cl.MAI_coord[0][2])**2)
+    #расчет парциальной поправки от каждой из станций
+    delta_correction = df_correction_staion_MAI.loc[i, 'модуль ошибки измерения']
+    # результирующая поправка
+    result_correction +=  delta_correction
+
+result_correction =  result_correction / len(cl.correction_staion_MAI)
+
+print(f"\n поправка к координате: {result_correction} \n \n")
+
+print(f"ошибка без поправки: {df_MAI_coord.loc[0,'модуль ошибки измерения']} ошибка с поправкой:  {df_MAI_coord.loc[0,'модуль ошибки измерения']- result_correction}")
+    

@@ -713,10 +713,10 @@ if __name__ == "__main__":
     print(f"Тропосферная задержка: {troposphere_delay(NAP) * c:.4f} м")
 
     # Проверка тропосферной и ионосферной задержки (Москва)
-    NAP_test = np.array(BLH_to_ECEF(156, 55.75, 37.62))
-    T_tropo = troposphere_delay(NAP_test)
-    T_iono = ionosphere_delay(satellite1, "norm", T_system, NAP_test)
-    print(f"Тропосфера : {T_tropo * c:.3f} м")   # ожидаем -2.3–2.5 м
-    print(f"Ионосфера  : {T_iono  * c:.3f} м")   # ожидаем -3–15 м
+NAP_test = np.array(BLH_to_ECEF(156, 55.75, 37.62))
+T_tropo = troposphere_delay(NAP_test)
+T_iono = ionosphere_delay(satellite1, "norm", T_system, NAP_test)
+print(f"Тропосфера : {T_tropo * c:.3f} м")   # ожидаем -2.3–2.5 м
+print(f"Ионосфера  : {T_iono  * c:.3f} м")   # ожидаем -3–15 м
 
 

@@ -34,7 +34,21 @@ correction_staion_MAI = [
                         correction_staion_MAI3, correction_staion_MAI4,
                         correction_staion_MAI5, correction_staion_MAI6
 ]
+""""""
+"""координаты потребителей внутри МАИ"""
+MAI_coord1 = fun.BLH_to_ECEF(167.1658750, 55.875016, 37.4964704)
+MAI_coord2 = fun.BLH_to_ECEF(168.3637313, 55.8115918, 37.4950367)
+MAI_coord3 = fun.BLH_to_ECEF(168.1141034, 55.8116189, 37.4933519)
+MAI_coord4 = fun.BLH_to_ECEF(166.5565232, 55.8116717, 37.4907835)
+MAI_coord5 = fun.BLH_to_ECEF(165.3446805, 55.8118219, 37.4886982)
 
+MAI_coord = [
+                MAI_coord1,
+                MAI_coord2,
+                MAI_coord3,
+                MAI_coord4,
+                MAI_coord5
+]
 """"""
 
 # Спутник 01
@@ -120,7 +134,7 @@ def plot_satellites(satellites, ax=None, show=True):
     ax.plot_surface(x_sphere, y_sphere, z_sphere, color='blue', alpha=0.2, edgecolor='k', linewidth=0.1)
 
     # Базовые настройки осей
-    limit = 28000000  # Примерный лимит для орбит ГЛОНАСС (~25.5к км)
+    limit = 33000000  # Примерный лимит для орбит ГЛОНАСС (~25.5к км)
     ax.set_xlim(-limit, limit)
     ax.set_ylim(-limit, limit)
     ax.set_zlim(-limit, limit)
@@ -142,8 +156,6 @@ def plot_satellites(satellites, ax=None, show=True):
     ax.set_title('3D график')
     ax.legend()
     ax.set_box_aspect([1, 1, 1])
-    if created_fig:
-        fun.attach_zoom(ax)
     if show and created_fig:
         plt.show()
 
